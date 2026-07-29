@@ -43,16 +43,18 @@ public sealed class Scanner : IDisposable
     {
         GD.Print($"[SCANNER] [INFO] Scanning mods for pack: {Path.GetFileName(packPath)}");
 
+        // Check for existing manifest and load/create if needed
         string manifestPath = Path.Combine(packPath, "manifest.toml");
         manifest = PackManifest.LoadOrCreate(manifestPath);
 
         string modsDirectoryPath = Path.Combine(packPath, "mods");
-        string disabledDirectoryPath = Path.Combine(packPath, "disabled");
+        string disabledDirectoryPath = Path.Combine(packPath, "disabled"); // Path to the disabled mods directory
+        // Create list of mod file paths
         IEnumerable<string> modFilePaths = Directory
             .EnumerateFiles(modsDirectoryPath)
             .Concat(Directory.EnumerateFiles(disabledDirectoryPath));
 
-        totalFileCount = modFilePaths.Count();
+        totalFileCount = modFilePaths.Count(); // Variable for logging progress
 
         // Main loop
         foreach (string filePath in modFilePaths)
@@ -79,6 +81,7 @@ public sealed class Scanner : IDisposable
             using var stream = File.OpenRead(filePath);
             using var jar = new ZipArchive(stream, ZipArchiveMode.Read);
 
+            // Check if mod is already in manifest
             if (manifest.Mods.ContainsKey(fileHash))
             {
                 // Log progress
